@@ -1658,7 +1658,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
                     <div class="copyright-title">是否需要独家版权？</div>
                     <div class="copyright-title-en">Would you like to purchase the exclusive copyright?</div>
                     
-                    <div class="copyright-price">$38 / ¥178</div>
+                    <div class="copyright-price">$28 / ¥99</div>
                     <div class="copyright-price-en">Exclusive Copyright Fee</div>
                     
                     <div class="copyright-desc">
@@ -2036,8 +2036,8 @@ Please describe your video requirements in detail, including key points, special
         // 价格配置
         const BASE_PRICE_USD = 128;
         const BASE_PRICE_CNY = 666;
-        const COPYRIGHT_PRICE_USD = 38;
-        const COPYRIGHT_PRICE_CNY = 178;
+        const COPYRIGHT_PRICE_USD = 28;
+        const COPYRIGHT_PRICE_CNY = 99;
         const FACECAM_PRICE_USD = 148;
         const FACECAM_PRICE_CNY = 888;
         const SCRIPT_VOICE_PRICE_USD = 38;
@@ -2486,7 +2486,7 @@ ${data.company ? data.company : ''}`;
 
         function shoeImagePath(displayId) {
             const sourceId = shoeImageIds[displayId - 1];
-            const ext = sourceId >= 50 && sourceId !== 56 ? 'jpg' : 'png';
+            const ext = sourceId === 10 || (sourceId >= 50 && sourceId !== 56) ? 'jpg' : 'png';
             return `shoes/shoe-${String(sourceId).padStart(2, '0')}.${ext}`;
         }
 
