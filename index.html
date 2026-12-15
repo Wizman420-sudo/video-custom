@@ -181,11 +181,12 @@
             transition: all 0.3s ease;
             position: relative;
             background: #f8f9fa;
-            aspect-ratio: 1;
             display: flex;
+            flex-direction: column;
+            min-width: 0;
             align-items: center;
             justify-content: center;
-            padding: 8px;
+            padding: 0;
         }
 
         .shoe-item:hover {
@@ -200,9 +201,35 @@
 
         .shoe-item img {
             width: 100%;
-            height: 100%;
+            aspect-ratio: 1;
+            height: auto;
+            flex-shrink: 0;
+            padding: 5px;
             object-fit: contain;
             transition: transform 0.3s ease;
+        }
+
+        .shoe-item-brand {
+            position: relative;
+            width: 100%;
+            flex: 1 0 auto;
+            display: grid;
+            align-content: center;
+            gap: 3px;
+            padding: 7px 4px;
+            background: var(--accent-deep);
+            color: #fff;
+            text-align: center;
+            font: 800 clamp(.875rem, 1.65vw, 1.05rem)/1.25 system-ui, sans-serif;
+            letter-spacing: .015em;
+            overflow-wrap: anywhere;
+            text-wrap: balance;
+        }
+
+        .shoe-item-brand [lang="en"] {
+            color: #e1f7f4;
+            font-size: clamp(.75rem, 1.35vw, .9rem);
+            letter-spacing: 0;
         }
 
         .shoe-item:hover img {
@@ -332,6 +359,7 @@
         .shoe-preview-image {
             max-width: 90vw;
             max-height: 80vh;
+            min-height: 0;
             object-fit: contain;
             border-radius: 12px;
             box-shadow: 0 30px 100px rgba(0,0,0,0.5);
@@ -362,9 +390,11 @@
 
         .shoe-preview-number {
             color: #fff;
-            font-size: 1.2rem;
-            margin-top: 20px;
-            font-weight: 500;
+            font-size: clamp(1rem, 2.2vw, 1.2rem);
+            margin-top: 12px;
+            font-weight: 750;
+            text-align: center;
+            text-wrap: balance;
         }
 
         .shoe-preview-hint {
@@ -2392,7 +2422,7 @@ Please describe your video requirements in detail, including key points, special
             const animalCharge = getAnimalCharge();
             const { usd: totalUSD, cny: totalCNY } = getOrderTotals(animalCharge);
             
-            const shoeInfo = data.shoe ? `鞋子 #${data.shoe}` : '未选择';
+            const shoeInfo = data.shoe ? shoeLabel(data.shoe) : '未选择';
             const propsInfo = formData.getAll('props').join('、') || '不使用道具 / None';
             
             // 构建订单信息
@@ -2438,6 +2468,44 @@ ${data.company ? data.company : ''}`;
         const retiredShoeImageIds = new Set([4, 13, 21, 58]);
         const shoeImageIds = Array.from({ length: 65 }, (_, i) => i + 1)
             .filter(id => !retiredShoeImageIds.has(id));
+
+        // 按固定图片编号保存 [中文品牌或款式, 英文品牌或款式]，未确认的只显示鞋号。
+        const shoeBrands = Object.freeze({
+            1: ['新百伦', 'New Balance'],
+            2: ['耐克', 'Nike'],
+            6: ['春田', 'HARUTA'],
+            7: ['哈唯纳', 'Havaianas'],
+            11: ['亨特', 'Hunter'],
+            16: ['无品牌', 'Unbranded'],
+            18: ['圣罗兰', 'Saint Laurent'],
+            20: ['马丁博士', 'Dr. Martens'],
+            26: ['新百伦', 'New Balance'],
+            27: ['匡威', 'Converse'],
+            28: ['阿迪达斯椰子', 'adidas YEEZY'],
+            29: ['飞人乔丹', 'Air Jordan'],
+            30: ['铆钉平底鞋', 'AINIDA MISS'],
+            31: ['添柏岚', 'Timberland'],
+            33: ['短筒雪地靴', 'UGG'],
+            34: ['万斯', 'Vans'],
+            38: ['路铂廷', 'Christian Louboutin'],
+            44: ['军登', 'JUNDENG'],
+            45: ['新百伦', 'New Balance'],
+            46: ['卡骆驰', 'Crocs'],
+            47: ['奥帝私人定制马靴', 'Aodi Custom Riding Boots'],
+            48: ['军登', 'JUNDENG'],
+            50: ['厚底靴子', 'Platform Boots'],
+            51: ['黑色长靴', 'MONFISHA'],
+            53: ['金色獠牙高跟鞋', 'GCDS'],
+            61: ['耐克', 'Nike'],
+            62: ['定制过膝漆皮长靴', 'Custom Patent Over-the-Knee Boots'],
+            65: ['长筒雪地靴', 'UGG']
+        });
+
+        function shoeLabel(displayId, bilingual = false) {
+            const brand = shoeBrands[shoeImageIds[displayId - 1]];
+            const number = bilingual ? `鞋子 #${displayId} / Shoe #${displayId}` : `鞋子 #${displayId}`;
+            return brand ? `${number} · ${brand.join(' ')}` : number;
+        }
 
         // Categories use permanent image IDs, never the position of a filtered card.
         const shoeCategories = [
@@ -2540,6 +2608,17 @@ ${data.company ? data.company : ''}`;
                 
                 shoeItem.appendChild(img);
                 shoeItem.appendChild(number);
+                const brand = shoeBrands[shoeImageIds[i - 1]];
+                if (brand) {
+                    const label = document.createElement('strong');
+                    label.className = 'shoe-item-brand';
+                    label.textContent = brand[0] + ' ';
+                    const english = document.createElement('span');
+                    english.lang = 'en';
+                    english.textContent = brand[1];
+                    label.appendChild(english);
+                    shoeItem.appendChild(label);
+                }
                 grid.appendChild(shoeItem);
             }
         }
@@ -2557,7 +2636,7 @@ ${data.company ? data.company : ''}`;
             }
             
             selectedShoeId = id;
-            selectedShoeName = `鞋子 #${id}`;
+            selectedShoeName = shoeLabel(id);
             
             // 更新弹窗中的显示
             document.getElementById('modalSelectedShoe').textContent = selectedShoeName;
@@ -2586,7 +2665,7 @@ ${data.company ? data.company : ''}`;
             const number = document.getElementById('shoePreviewNumber');
             
             img.src = shoeImagePath(id);
-            number.textContent = `鞋子 #${id} / Shoe #${id}`;
+            number.textContent = shoeLabel(id, true);
             
             modal.classList.add('active');
         }
