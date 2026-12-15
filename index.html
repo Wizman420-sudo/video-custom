@@ -1877,7 +1877,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
                         <span style="font-size: 2rem;">👠</span>
                         <div>
                             <div style="font-size: 0.95rem; color: #1a1a1a; font-weight: 500;">Shoes / 鞋子</div>
-                            <div style="font-size: 0.8rem; color: #888;">Choose from <span data-shoe-count>65</span> styles - Free!</div>
+                            <div style="font-size: 0.8rem; color: #888;">Choose from <span data-shoe-count>64</span> styles - Free!</div>
                         </div>
                     </div>
                     <div style="text-align: right;">
@@ -1889,7 +1889,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
                 <div style="text-align: center; padding: 40px; background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%); border-radius: 16px; border: 2px dashed #ddd;">
                     <div style="font-size: 3rem; margin-bottom: 15px;">👠</div>
                     <div style="font-size: 1.1rem; color: #666; margin-bottom: 10px;">已选鞋子：<strong id="selectedShoeName" style="color: #667eea;">未选择</strong></div>
-                    <div style="font-size: 0.9rem; color: #888; margin-bottom: 25px;"><span data-shoe-count>65</span> 款鞋子任你选</div>
+                    <div style="font-size: 0.9rem; color: #888; margin-bottom: 25px;"><span data-shoe-count>64</span> 款鞋子任你选</div>
                     <button type="button" class="submit-btn" onclick="openShoeModal()" style="width: auto; padding: 15px 40px; margin: 0; display: inline-block;">
                         打开选鞋器 / Open Shoe Selector
                     </button>
@@ -2465,7 +2465,7 @@ ${data.company ? data.company : ''}`;
         }
 
         // 已下架款使用固定图片编号记录；展示编号保持连续。
-        const retiredShoeImageIds = new Set([4, 13, 21, 58]);
+        const retiredShoeImageIds = new Set([4, 13, 21, 58, 69]);
         const shoeImageIds = Array.from({ length: 69 }, (_, i) => i + 1)
             .filter(id => !retiredShoeImageIds.has(id));
         for (const counter of document.querySelectorAll('[data-shoe-count]')) {
@@ -2504,8 +2504,7 @@ ${data.company ? data.company : ''}`;
             65: ['长筒雪地靴', 'UGG'],
             66: ['麦昆白粉厚底鞋', 'Alexander McQueen'],
             67: ['栗色毛绒拖鞋', 'UGG'],
-            68: ['巴黎世家', 'Balenciaga Track'],
-            69: ['栗色高筒雪地靴', 'Chestnut Tall Boots']
+            68: ['巴黎世家', 'Balenciaga Track']
         });
 
         function shoeLabel(displayId, bilingual = false) {
@@ -2518,7 +2517,7 @@ ${data.company ? data.company : ''}`;
         const shoeCategories = [
             {key: 'all', zh: '全部', en: 'All'},
             {key: 'heels', zh: '高跟鞋', en: 'Heels', ids: [16,17,24,37,38,41,42,53,56,60]},
-            {key: 'boots', zh: '靴子', en: 'Boots', ids: [3,5,11,12,19,20,22,25,31,32,33,39,40,44,47,48,49,50,51,52,54,57,62,64,65,69]},
+            {key: 'boots', zh: '靴子', en: 'Boots', ids: [3,5,11,12,19,20,22,25,31,32,33,39,40,44,47,48,49,50,51,52,54,57,62,64,65]},
             {key: 'sandals', zh: '凉鞋', en: 'Sandals', ids: [9,18,23,35,55]},
             {key: 'sneakers', zh: '运动鞋', en: 'Sneakers', ids: [1,2,14,15,26,27,28,29,34,45,59,61,66,68]},
             {key: 'flats', zh: '平底鞋', en: 'Flats', ids: [6,8,10,30,36,43,63]},
@@ -2561,6 +2560,7 @@ ${data.company ? data.company : ''}`;
 
         function shoeImagePath(displayId) {
             const sourceId = shoeImageIds[displayId - 1];
+            if (sourceId === 65) return 'shoes/shoe-65.jpg?v=b808122ceb80';
             const ext = sourceId === 10 || (sourceId >= 50 && sourceId !== 56) ? 'jpg' : 'png';
             return `shoes/shoe-${String(sourceId).padStart(2, '0')}.${ext}`;
         }
